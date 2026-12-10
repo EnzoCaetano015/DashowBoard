@@ -2,6 +2,7 @@ import { Bell, FolderGit2, GitBranch, Menu, RefreshCw, Search, Server } from "lu
 
 import { Enum } from "@/backend/api/enums/enum"
 import { AppSidebar } from "@/components/AppSidebar/AppSidebar"
+import { AtualizacaoAplicativo } from "@/components/AtualizacaoAplicativo/AtualizacaoAplicativo"
 import { ProviderIcon } from "@/components/ProviderIcon/ProviderIcon"
 import { useTopBar } from "@/components/TopBar/TopBar.hook"
 import type { CategoriaResultadoBuscaGlobal } from "@/components/TopBar/TopBar.types"
@@ -226,6 +227,7 @@ export const TopBar = () => {
                 <RefreshCw className={cn(atualizacaoIsPending && "animate-spin")} />
                 <span className="hidden sm:inline">Refresh all</span>
             </Button>
+            <AtualizacaoAplicativo />
         </header>
     )
 }

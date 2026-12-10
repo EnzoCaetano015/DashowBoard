@@ -21,6 +21,15 @@
             "csp": null
         }
     },
+    "plugins": {
+        "updater": {
+            "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDIxNjFCRDU2NEQ1RkFGOTMKUldTVHIxOU5WcjFoSVU4dmJ6WG5DK2VUdk5NNlkxeXFQNmVsZW8zUExjYzBKa2d2SlVETUtRbE4K",
+            "endpoints": [
+                "https://github.com/EnzoCaetano015/DashowBoard/releases/latest/download/latest.json"
+            ],
+            "windows": { "installMode": "passive" }
+        }
+    },
     "bundle": {
         "active": true,
         "targets": "all",

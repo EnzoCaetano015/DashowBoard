@@ -33,6 +33,38 @@ To build an installer locally:
 pnpm tauri build
 ```
 
+### Signed in-app updates
+
+The download icon in the desktop header checks the stable release at startup,
+hourly, and when requested. When an update is available, it shows the version,
+publication date (when provided), and release notes. Installation only starts after
+confirmation. The updater verifies the package signature before installing and
+restarting the app. Web previews display an informational message instead.
+
+Before the first release with this feature, configure these repository Actions secrets:
+
+- `TAURI_SIGNING_PRIVATE_KEY`: the full private signing key matching the public key in
+  `src-tauri/tauri.conf.json`. The initial key was generated locally at
+  `%USERPROFILE%\.tauri\DashowBoard.key`; upload it through GitHub's secret settings
+  or `gh secret set TAURI_SIGNING_PRIVATE_KEY < path/to/DashowBoard.key` from a shell
+  that supports input redirection. Never commit it or paste it into a PR.
+- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: only needed if the private key is encrypted.
+
+Keep a secure backup of the private key. Future releases must use the same key so
+installed clients can verify updates. To replace it before distributing the first
+updater-enabled release, generate a pair with `pnpm tauri signer generate`, update
+the public key in the Tauri config, and upload the matching private key as the secret.
+
+The release workflow generates signed updater artifacts and publishes `latest.json`
+alongside the Windows installers. It fails explicitly if the signing secret is missing.
+The base configuration keeps updater artifact generation off for ordinary local builds;
+the release override enables it. No additional HTTP plugin domains are required:
+the updater uses its native client and the configured HTTPS endpoint.
+
+Existing versions without the updater need one manual installation of the first
+updater-enabled release. After that, future signed releases can be installed in-app.
+Until a release publishes `latest.json`, update checks display a retryable error.
+
 ## Contributing
 
 1. Fork and clone the repository.

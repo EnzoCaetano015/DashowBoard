@@ -125,14 +125,25 @@ jobs:
         env:
           APP_VERSION: ${{ steps.release.outputs.app_version }}
         run: |
-          @{ version = $env:APP_VERSION } |
+          @{ version = $env:APP_VERSION; bundle = @{ createUpdaterArtifacts = $true } } |
               ConvertTo-Json |
               Set-Content -Path src-tauri/tauri.release.conf.json -Encoding utf8
+
+      - name: Require update signing key
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) {
+              throw "Configure the TAURI_SIGNING_PRIVATE_KEY repository secret before publishing signed updates."
+          }
 
       - name: Build installers and publish GitHub Release
         uses: tauri-apps/tauri-action@v0.6.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ inputs.version }}
           releaseName: DashowBoard ${{ inputs.version }}
@@ -143,3 +154,5 @@ jobs:
           releaseCommitish: ${{ github.sha }}
           args: --config src-tauri/tauri.release.conf.json
           assetNamePattern: DashowBoard_[version]_[arch][setup][ext]
+          includeUpdaterJson: true
+          updaterJsonPreferNsis: true
